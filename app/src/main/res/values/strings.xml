@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Agenda</string>
+    <string name="afegir_contacte">Afegir contacte</string>
+    <string name="sense_contactes">No hi ha contactes</string>
+    <string name="nou_contacte">Nou contacte</string>
+    <string name="editar_contacte">Detall del contacte</string>
+    <string name="nom">Nom</string>
+    <string name="cognom">Cognom</string>
+    <string name="adreca">Adreça</string>
+    <string name="telefon">Telèfon</string>
+    <string name="mail">Correu electrònic</string>
+    <string name="data_naixement">Data de naixement</string>
+    <string name="acceptar">Acceptar</string>
+    <string name="cancelar">Cancel·lar</string>
+    <string name="esborrar">Esborrar</string>
+    <string name="trucar">Trucar</string>
+    <string name="enviar_mail">Enviar correu</string>
+    <string name="si">Sí</string>
+    <string name="no">No</string>
+    <string name="confirmar_esborrar">Vols esborrar %1$s?</string>
+    <string name="error_nom">El nom és obligatori</string>
+    <string name="error_mail">Correu no vàlid</string>
+    <string name="cap_app">No hi ha cap aplicació per fer-ho</string>
+</resources>
