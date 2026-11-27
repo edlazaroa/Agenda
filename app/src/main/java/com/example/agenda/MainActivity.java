@@ -2,7 +2,6 @@ package com.example.agenda;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Toast;
@@ -24,9 +23,8 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final String CLAU = "contactes";
-
     private ActivityMainBinding binding;
+    private AgendaDB db;
     private final List<Contacte> contactes = new ArrayList<>();
     private ContacteAdapter adapter;
 
@@ -40,19 +38,22 @@ public class MainActivity extends AppCompatActivity {
                 if (rebut == null) return;
 
                 if (data.getBooleanExtra(DetallActivity.EXTRA_ESBORRAR, false)) {
-                    contactes.removeIf(c -> c.getId() == rebut.getId());
+                    db.esborrar(rebut.getId());
                 } else {
-                    int index = -1;
-                    for (int i = 0; i < contactes.size(); i++) {
-                        if (contactes.get(i).getId() == rebut.getId()) {
-                            index = i;
+                    boolean existeix = false;
+                    for (Contacte c : contactes) {
+                        if (c.getId() == rebut.getId()) {
+                            existeix = true;
                             break;
                         }
                     }
-                    if (index >= 0) contactes.set(index, rebut);
-                    else contactes.add(rebut);
+                    if (existeix) {
+                        db.actualitzar(rebut);
+                    } else {
+                        db.inserir(rebut);
+                    }
                 }
-                guardarIRefrescar();
+                carregarIRefrescar();
             });
 
     @Override
@@ -67,7 +68,8 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        contactes.addAll(Contacte.llistaDeJson(prefs().getString(CLAU, null)));
+        db = new AgendaDB(this);
+        contactes.addAll(db.obtenirTots());
 
         adapter = new ContacteAdapter(this, contactes,
                 this::trucar,
@@ -88,12 +90,9 @@ public class MainActivity extends AppCompatActivity {
         detallLauncher.launch(intent);
     }
 
-    private SharedPreferences prefs() {
-        return getSharedPreferences("agenda", MODE_PRIVATE);
-    }
-
-    private void guardarIRefrescar() {
-        prefs().edit().putString(CLAU, Contacte.llistaAJson(contactes)).apply();
+    private void carregarIRefrescar() {
+        contactes.clear();
+        contactes.addAll(db.obtenirTots());
         adapter.notifyDataSetChanged();
     }
 
@@ -102,8 +101,8 @@ public class MainActivity extends AppCompatActivity {
                 .setTitle(R.string.esborrar)
                 .setMessage(getString(R.string.confirmar_esborrar, c.getNomComplet()))
                 .setPositiveButton(R.string.si, (d, w) -> {
-                    contactes.remove(c);
-                    guardarIRefrescar();
+                    db.esborrar(c.getId());
+                    carregarIRefrescar();
                 })
                 .setNegativeButton(R.string.no, null)
                 .show();
